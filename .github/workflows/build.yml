@@ -71,7 +71,8 @@ jobs:
           mkdir -p app/keystore
           if [ -n "${{ secrets.FM_KEYSTORE_BASE64 }}" ]; then
             printf '%s' "${{ secrets.FM_KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > app/keystore/filemaster.keystore
-            echo "Usando keystore dos secrets"
+
+                        echo "6d5b25a4ec87260375eafbcc99b8b489f6dc86d816fc12c85456953aa8d4343d  app/keystore/filemaster.keystore" | sha256sum -c -
           else
             echo "::error::FM_KEYSTORE_BASE64 não configurado — release abortado. Configure os secrets de assinatura (ver SECURITY-REMEDIATION-01)."
               exit 1
