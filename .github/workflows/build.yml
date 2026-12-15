@@ -61,10 +61,10 @@ jobs:
           gradle-version: "8.9"
 
       # ------------------------------------------------------------------
-      # Keystore release: usa segredo FM_KEYSTORE_BASE64 se configurado;
-      # caso contrário, gera uma keystore self-signed com senha fixa.
-      # A keystore é publicada como artefato — GUARDE-A para futuras
-      # atualizações do app (mesma assinatura = update sem desinstalar).
+      # Keystore release: SOMENTE via secret FM_KEYSTORE_BASE64.
+      # Nunca gerar chave no CI nem publicar keystore como artefato
+      # (SECURITY-REMEDIATION-01, 2026-12-15: chave anterior comprometida
+      # por upload público de artefato; rotacionada).
       # ------------------------------------------------------------------
       - name: Prepare release keystore
         run: |
@@ -73,13 +73,8 @@ jobs:
             echo "${{ secrets.FM_KEYSTORE_BASE64 }}" | base64 -d > app/keystore/filemaster.keystore
             echo "Usando keystore dos secrets"
           else
-            keytool -genkeypair -v \
-              -keystore app/keystore/filemaster.keystore \
-              -alias filemaster \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass filemaster -keypass filemaster \
-              -dname "CN=FileMaster, OU=Dev, O=FileMaster, C=BR"
-            echo "Keystore gerada automaticamente (self-signed)"
+            echo "::error::FM_KEYSTORE_BASE64 não configurado — release abortado. Configure os secrets de assinatura (ver SECURITY-REMEDIATION-01)."
+              exit 1
           fi
           echo "KS_STORE_PASSWORD=filemaster" >> "$GITHUB_ENV"
           echo "KS_KEY_ALIAS=filemaster" >> "$GITHUB_ENV"
@@ -94,14 +89,6 @@ jobs:
           name: FileMaster-release-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
-          if-no-files-found: error
-
-      - name: Upload keystore (artefato — guarde este arquivo!)
-        uses: actions/upload-artifact@v4
-        with:
-          name: filemaster-keystore
-          path: app/keystore/filemaster.keystore
-          retention-days: 90
           if-no-files-found: error
 
   # --------------------------------------------------------------------
