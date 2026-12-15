@@ -37,9 +37,9 @@ android {
         if (keystoreFile.exists()) {
             create("release") {
                 storeFile = keystoreFile
-                storePassword = System.getenv("KS_STORE_PASSWORD") ?: "filemaster"
+                storePassword = System.getenv("KS_STORE_PASSWORD") ?: error("KS_STORE_PASSWORD não definido — assinatura release exige secrets (SECURITY-REMEDIATION-01)")
                 keyAlias = System.getenv("KS_KEY_ALIAS") ?: "filemaster"
-                keyPassword = System.getenv("KS_KEY_PASSWORD") ?: "filemaster"
+                keyPassword = System.getenv("KS_KEY_PASSWORD") ?: error("KS_KEY_PASSWORD não definido — assinatura release exige secrets (SECURITY-REMEDIATION-01)")
             }
         }
     }
